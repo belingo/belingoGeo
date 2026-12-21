@@ -11,7 +11,9 @@ add_filter('wpseo_twitter_title', 'belingo_city_meta', 99);
 
 function belingo_city_meta($s) {
 
-	$s = do_shortcode($s);
+	if( !is_search() && !is_admin() ) {
+		$s = do_shortcode($s);
+	}
 
 	return $s;
 
@@ -52,7 +54,9 @@ function belingogeo_schema_breadcrumb( $piece ) {
 		}
 	}
     foreach ( $piece['itemListElement'] as &$list ) {
-            $list['name'] = do_shortcode( $list['name'] );
+    		if( !is_search() && !is_admin() ) {
+            	$list['name'] = do_shortcode( $list['name'] );
+            }
     }
     return $piece;
 }
@@ -92,12 +96,14 @@ function belingogeo_wpseo_schema_webpage( $data ) {
 		}
 	}
 
-	if(isset($data['name'])) {
-		$data['name'] = do_shortcode($data['name']);
-	}
+	if( !is_search() && !is_admin() ) {
+		if(isset($data['name'])) {
+			$data['name'] = do_shortcode($data['name']);
+		}
 
-	if(isset($data['description'])) {
-		$data['description'] = do_shortcode($data['description']);
+		if(isset($data['description'])) {
+			$data['description'] = do_shortcode($data['description']);
+		}
 	}
 
 	return $data;

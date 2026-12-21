@@ -4,7 +4,7 @@ add_filter('the_title', 'belingogeo_city_title', 99, 1);
 add_filter('wp_title', 'belingogeo_city_title', 99, 1);
 function belingogeo_city_title( $title ) {
 
-	if(!is_admin()) {
+	if(!is_admin() && !is_search()) {
 		$title = do_shortcode($title);
 	}
 	

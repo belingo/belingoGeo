@@ -1,11 +1,23 @@
 function belingogeo_show_popup_window(window_id) {
 	var popup_window = document.getElementById(window_id);
-	if( !popup_window.classList.contains('bg-popup-visible') ) {
-		popup_window.style.top = (window.pageYOffset) + 'px';
-		popup_window.classList.add('bg-popup-visible');
-	}else{
-		popup_window.classList.remove('bg-popup-visible');
+	if( popup_window ) {
+		if( !popup_window.classList.contains('bg-popup-visible') ) {
+			popup_window.style.top = (window.pageYOffset) + 'px';
+			popup_window.classList.add('bg-popup-visible');
+			document.body.style.overflow = 'hidden';
+		} else {
+			popup_window.classList.remove('bg-popup-visible');
+			document.body.style.overflow = '';
+		}
 	}
+}
+
+function belingogeo_close_all_popups() {
+	document.querySelectorAll('.bg-popup-visible').forEach(function(popup) {
+		popup.classList.remove('bg-popup-visible');
+	});
+	document.querySelector('.popup-window-overlay').style.display = 'none';
+	//document.body.style.overflow = '';
 }
 
 function belingogeo_preloader_city_list() {
@@ -18,164 +30,169 @@ function belingogeo_preloadCities() {
 	belingogeo_loadCities();
 }
 
-function belingogeo_register_events() {
-	var bg_close_popup_btns = document.querySelectorAll('.popup-window-close-icon');
-	bg_close_popup_btns.forEach(el => {
-		el.addEventListener('click', function(e) {
-			e.preventDefault();
-			belingogeo_show_popup_window(el.parentElement.id);
-		});
-	});
-
-	var geoChangeCity = document.querySelector('#geolocationChangeCity');
-	if( geoChangeCity ) {
-		geoChangeCity.addEventListener('click', function(e) {
-			e.preventDefault();
-			belingogeo_preloadCities();
-		});
-	}
-
-	var geoChangeCityClass = document.querySelector('.geolocationChangeCity');
-	if( geoChangeCityClass ) {
-		geoChangeCityClass.addEventListener('click', function(e) {
-			e.preventDefault();
-			belingogeo_preloadCities();
-		});
-	}
-	var geoChangeCityLinks = document.querySelectorAll('.geolocation__link');
-	if( geoChangeCityLinks ) {
-		geoChangeCityLinks.forEach( el => {
-			el.addEventListener('click', function(e) {
-				e.preventDefault();
-				belingogeo_preloadCities();
-			});
-		});
-	}
-
-}
-
 async function belingogeo_getWidgetCity() {
-  try {
-    const response = await fetch(belingoGeo.ajaxurl, {
-	  method: "post",
-	  headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-	  body: 'action=get_widget_city'
-	});
-    if (!response.ok) {
-      throw new Error('Response status: ' + response.status);
-    }
-    const result = await response.text();
-    if( result ) {
-	    var geolocation_value = document.querySelector('.geolocation__value');
-	    if( geolocation_value ) {
-	    	geolocation_value.innerHTML = result;
-	    }
-  	}
-  } catch (error) {
-    console.error(error.message);
-  }
+	try {
+		const response = await fetch(belingoGeo.ajaxurl, {
+			method: "post",
+			headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+			body: new URLSearchParams({ action: 'get_widget_city' })
+		});
+		if (!response.ok) {
+			throw new Error('Response status: ' + response.status);
+		}
+		const result = await response.text();
+		if (result) {
+			var geolocation_value = document.querySelector('.geolocation__value');
+			if (geolocation_value) {
+				geolocation_value.innerHTML = result;
+			}
+		}
+	} catch (error) {
+		console.error(error.message);
+	}
 }
 
 async function belingogeo_selectGeoCity(city_name, city_name_orig) {
-  try {
-    const response = await fetch(belingoGeo.ajaxurl, {
-	  method: "post",
-	  headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-	  body: 'action=write_city_cookie&city_name=' + city_name + '&city_name_orig=' + city_name_orig + '&back_url=' + belingoGeo.backurl + '&object_id=' + belingoGeo.object_id + '&object=' + belingoGeo.object
-	});
-    if (!response.ok) {
-      throw new Error('Response status: ' + response.status);
-    }
-    const result = await response.json();
-    location.href = result.redirect;
-  } catch (error) {
-    console.error(error.message);
-  }
+	try {
+		const response = await fetch(belingoGeo.ajaxurl, {
+			method: "post",
+			headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+			body: new URLSearchParams({
+				action: 'write_city_cookie',
+				city_name: city_name,
+				city_name_orig: city_name_orig,
+				back_url: belingoGeo.backurl,
+				object_id: belingoGeo.object_id,
+				object: belingoGeo.object
+			})
+		});
+		if (!response.ok) {
+			throw new Error('Response status: ' + response.status);
+		}
+		const result = await response.json();
+		geoRequestInProgress = false;
+		location.href = result.redirect;
+	} catch (error) {
+		geoRequestInProgress = false;
+		console.error(error.message);
+	}
 }
 
 async function belingogeo_selectNoGeo() {
-  try {
-    const response = await fetch(belingoGeo.ajaxurl, {
-	  method: "post",
-	  headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-	  body: 'action=write_nogeo_cookie&back_url=' + belingoGeo.backurl
-	});
-    if (!response.ok) {
-      throw new Error('Response status: ' + response.status);
-    }
-    const result = await response.json();
-    location.href = result.redirect;
-  } catch (error) {
-    console.error(error.message);
-  }
+	try {
+		const response = await fetch(belingoGeo.ajaxurl, {
+			method: "post",
+			headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+			body: new URLSearchParams({
+				action: 'write_nogeo_cookie',
+				back_url: belingoGeo.backurl
+			})
+		});
+		if (!response.ok) {
+			throw new Error('Response status: ' + response.status);
+		}
+		const result = await response.json();
+		geoRequestInProgress = false;
+		location.href = result.redirect;
+	} catch (error) {
+		geoRequestInProgress = false;
+		console.error(error.message);
+	}
 }
 
-
 async function belingogeo_showQuestionCity() {
-  try {
-    const response = await fetch(belingoGeo.ajaxurl, {
-	  method: "post",
-	  headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-	  body: 'action=show_city_question&back_url=' + belingoGeo.backurl + '&object_id=' + belingoGeo.object_id + '&object=' + belingoGeo.object
-	});
-    if (!response.ok) {
-      throw new Error('Response status: ' + response.status);
-    }
-    const result = await response.json();
-    if(result.redirect) {
-			location.href = result.redirect;
-	}else{
-		var geo_with_question = document.querySelector('.geolocation_with_question__link');
-		if( result.show_question && geo_with_question ) {
-			geo_with_question.insertAdjacentHTML('afterend', result.show_question);
+	try {
+		const response = await fetch(belingoGeo.ajaxurl, {
+			method: "post",
+			headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+			body: new URLSearchParams({
+				action: 'show_city_question',
+				back_url: belingoGeo.backurl,
+				object_id: belingoGeo.object_id,
+				object: belingoGeo.object
+			})
+		});
+		if (!response.ok) {
+			throw new Error('Response status: ' + response.status);
 		}
-		belingogeo_register_events();
+		const result = await response.json();
+		if (result.redirect) {
+			location.href = result.redirect;
+		} else {
+			var geo_with_question = document.querySelector('.geolocation_with_question__link');
+			if (result.show_question && geo_with_question) {
+				geo_with_question.insertAdjacentHTML('afterend', result.show_question);
+			}
+		}
+	} catch (error) {
+		console.error(error.message);
 	}
-  } catch (error) {
-    console.error(error.message);
-  }
 }
 
 async function belingogeo_loadCities() {
-  try {
-    const response = await fetch(belingoGeo.ajaxurl, {
-	  method: "post",
-	  headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-	  body: 'action=load_cities'
-	});
-    if (!response.ok) {
-      throw new Error('Response status: ' + response.status);
-    }
-    const result = await response.text();
-    document.querySelector('.quick-locations__values__container').innerHTML = result;
-    belingogeo_registerClickOnCity();
-  } catch (error) {
-    console.error(error.message);
-  }
+	try {
+		const response = await fetch(belingoGeo.ajaxurl, {
+			method: "post",
+			headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+			body: new URLSearchParams({ action: 'load_cities' })
+		});
+		if (!response.ok) {
+			throw new Error('Response status: ' + response.status);
+		}
+		const result = await response.text();
+		document.querySelector('.quick-locations__values__container').innerHTML = result;
+	} catch (error) {
+		console.error(error.message);
+	}
 }
 
-function belingogeo_registerClickOnCity() {
-	var selectGeoCity = document.querySelectorAll('.select_geo_city');
-	if( selectGeoCity ) {
-		selectGeoCity.forEach( el => {
-			el.addEventListener('click', function(e) {
-				e.preventDefault();
-				var city_name = el.getAttribute('data-name');
-				var city_name_orig = el.getAttribute('data-name-orig');
-				belingogeo_selectGeoCity(city_name, city_name_orig);
-			});
-		});
-	}
-	var selectNoGeo = document.querySelector('.continue-without-geo');
-	selectNoGeo.addEventListener('click', function(e) {
+var geoRequestInProgress = false;
+
+document.addEventListener('click', function(e) {
+
+	// Выбор города в попапе
+	var cityEl = e.target.closest('.select_geo_city');
+	if (cityEl) {
 		e.preventDefault();
+		if (geoRequestInProgress) return;
+		geoRequestInProgress = true;
+		belingogeo_selectGeoCity(cityEl.getAttribute('data-name'), cityEl.getAttribute('data-name-orig'));
+		return;
+	}
+
+	// Продолжить без геолокации
+	var noGeoEl = e.target.closest('.continue-without-geo');
+	if (noGeoEl) {
+		e.preventDefault();
+		if (geoRequestInProgress) return;
+		geoRequestInProgress = true;
 		belingogeo_selectNoGeo();
-	});
-}
+		return;
+	}
+
+	// Открыть попап выбора города
+	if (e.target.closest('#geolocationChangeCity, .geolocationChangeCity, .geolocation__link')) {
+		e.preventDefault();
+		belingogeo_preloadCities();
+		return;
+	}
+
+	// Кнопки закрытия попапов
+	var closeBtn = e.target.closest('.popup-window-close-icon');
+	if (closeBtn) {
+		e.preventDefault();
+		belingogeo_show_popup_window(closeBtn.parentElement.id);
+	}
+});
+
+// Закрытие попапа по Escape
+document.addEventListener('keydown', function(e) {
+	if (e.key === 'Escape') {
+		belingogeo_close_all_popups();
+	}
+});
 
 document.addEventListener('DOMContentLoaded', function() {
-
 	belingogeo_getWidgetCity();
 	belingogeo_showQuestionCity();
-
 });
