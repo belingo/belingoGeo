@@ -1,7 +1,20 @@
 <?php
 
+/**
+ * Подключение плагина к ядру WordPress: фильтры заголовков, ссылок,
+ * правила перезаписи, скрипты и защита системного города.
+ *
+ * @package BelingoGeo
+ */
+
 add_filter('the_title', 'belingogeo_city_title', 99, 1);
 add_filter('wp_title', 'belingogeo_city_title', 99, 1);
+/**
+ * Обрабатывает шорткоды в заголовках записей на фронтенде.
+ *
+ * @param string $title Заголовок.
+ * @return string Заголовок с раскрытыми шорткодами.
+ */
 function belingogeo_city_title( $title ) {
 
 	if(!is_admin() && !is_search()) {
@@ -13,6 +26,13 @@ function belingogeo_city_title( $title ) {
 }
 
 add_filter( 'redirect_canonical', 'belingogeo_redirect_canonical', 10, 2 );
+/**
+ * Корректирует канонический редирект для главной страницы, sitemap и 404.
+ *
+ * @param string|false $redirect_url  URL редиректа.
+ * @param string       $requested_url Запрошенный URL.
+ * @return string|false
+ */
 function belingogeo_redirect_canonical( $redirect_url, $requested_url ) {
 
 	if( is_front_page() && get_option( 'belingo_geo_url_type' ) == 'subdirectory' ) {
@@ -41,6 +61,11 @@ function belingogeo_redirect_canonical( $redirect_url, $requested_url ) {
 }
 
 add_action( 'wp_enqueue_scripts', 'belingogeo_ajax_data', 99 );
+/**
+ * Передаёт данные плагина в JS (`belingoGeo`) для AJAX-запросов.
+ *
+ * @return void
+ */
 function belingogeo_ajax_data() {
 
 	if(isset($_SERVER['REQUEST_URI'])) {
@@ -75,6 +100,11 @@ function belingogeo_ajax_data() {
 }
 
 add_action( 'wp_enqueue_scripts', 'belingo_geo_scripts' );
+/**
+ * Подключает стили и скрипты плагина на фронтенде.
+ *
+ * @return void
+ */
 function belingo_geo_scripts() {
 
 	wp_enqueue_style('belingo-geo', BELINGO_GEO_PLUGIN_URL . '/css/belingoGeo.css', array(), BELINGO_GEO_VERSION);
@@ -87,6 +117,11 @@ function belingo_geo_scripts() {
 }
 
 add_action( 'wp_footer', 'belingogeo_footer_action' );
+/**
+ * Выводит всплывающие окна выбора города в подвале сайта (если включено в настройках).
+ *
+ * @return void
+ */
 function belingogeo_footer_action(){
 
 	$belingo_geo_basic_enable_windows_in_footer = get_option('belingo_geo_basic_enable_windows_in_footer');
@@ -98,6 +133,12 @@ function belingogeo_footer_action(){
 }
 
 add_filter( 'rewrite_rules_array', 'belingogeo_rewrite_rules_array' );
+/**
+ * Добавляет правила перезаписи URL с городом для всех маршрутов WordPress.
+ *
+ * @param array $rules Существующие правила перезаписи.
+ * @return array Правила с добавленными маршрутами городов.
+ */
 function belingogeo_rewrite_rules_array( $rules ) {
 
 	$allow = true;
@@ -162,6 +203,13 @@ function belingogeo_rewrite_rules_array( $rules ) {
 
 }
 
+/**
+ * Добавляет город к ссылкам на записи, страницы и термины на фронтенде.
+ *
+ * @param string         $url    Исходная ссылка.
+ * @param int|WP_Post|WP_Term $object Объект, для которого строится ссылка.
+ * @return string Ссылка с городом.
+ */
 function belingogeo_generate_links($url, $object) {
 
 	$allow = true;
@@ -238,6 +286,13 @@ add_action( 'admin_footer-edit.php', function () {
 } );
 
 add_filter( 'post_row_actions', 'belingogeo_default_row_actions', 10, 2 );
+/**
+ * Убирает действие «В корзину» для системного города.
+ *
+ * @param array   $actions Действия строки списка.
+ * @param WP_Post $post    Текущая запись.
+ * @return array
+ */
 function belingogeo_default_row_actions($actions, $post) {
 
 	if($post->post_name == 'default-city') {
@@ -250,6 +305,13 @@ function belingogeo_default_row_actions($actions, $post) {
 
 add_action( 'pre_trash_post', 'belingogeo_restrict_default_deletion', 10, 2 );
 add_filter( 'pre_delete_post', 'belingogeo_restrict_default_deletion', 10, 2 );
+/**
+ * Запрещает удаление системного города.
+ *
+ * @param mixed   $delete Результат проверки удаления.
+ * @param WP_Post $post   Запись.
+ * @return mixed
+ */
 function belingogeo_restrict_default_deletion( $delete, $post ) {
 
 	if($post->post_name == 'default-city') {
@@ -260,6 +322,13 @@ function belingogeo_restrict_default_deletion( $delete, $post ) {
 }
 
 add_filter( 'display_post_states', 'belingogeo_mark_in_city_list_default', 10, 2 );
+/**
+ * Помечает системный город статусом «Системный город» в списке.
+ *
+ * @param array   $post_states Статусы записи.
+ * @param WP_Post $post        Запись.
+ * @return array
+ */
 function belingogeo_mark_in_city_list_default( $post_states, $post ) {
 
 	if($post->post_name == 'default-city') {
@@ -271,6 +340,11 @@ function belingogeo_mark_in_city_list_default( $post_states, $post ) {
 }
 
 add_action( 'init', 'belingogeo_init' );
+/**
+ * Синхронизирует опцию отключения URL с выбранным типом ссылок.
+ *
+ * @return void
+ */
 function belingogeo_init() {
 
 	$belingo_geo_url_type = get_option('belingo_geo_url_type');

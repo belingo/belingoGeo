@@ -1,7 +1,19 @@
 <?php
+
+/**
+ * Страница настроек плагина: меню, регистрация опций и отрисовка полей.
+ *
+ * @package BelingoGeo
+ */
+
 $settings_page = 'belingo_geo_settings.php';
 
 add_action('admin_menu', 'belingoGeo_rewrite_rules_settings');
+/**
+ * Регистрирует меню и подменю плагина в админке.
+ *
+ * @return void
+ */
 function belingoGeo_rewrite_rules_settings() {
 
 	$menu_name = 'BelingoGeo';
@@ -17,6 +29,11 @@ function belingoGeo_rewrite_rules_settings() {
 }
 
 add_action('admin_init', 'belingogeo_download_example');
+/**
+ * Отдаёт CSV-пример для импорта городов по ссылке.
+ *
+ * @return void
+ */
 function belingogeo_download_example() {
 
 	if( isset( $_GET['page']) && $_GET['page'] == 'belingogeo_import' && isset( $_GET['example'] ) ) {
@@ -39,6 +56,12 @@ function belingogeo_download_example() {
 
 }
 
+/**
+ * Выводит страницу управления ценами WooCommerce по городам (только Pro).
+ *
+ * @param mixed $arr Параметры страницы.
+ * @return void
+ */
 function belingogeo_woo_price_func($arr) {
 
 	echo '<div class="wrap">';
@@ -57,6 +80,12 @@ function belingogeo_woo_price_func($arr) {
 
 }
 
+/**
+ * Выводит страницу импорта городов из CSV (только Pro).
+ *
+ * @param mixed $arr Параметры страницы.
+ * @return void
+ */
 function belingogeo_import_func($arr) {
 
 	echo '<div class="wrap">';
@@ -80,6 +109,12 @@ function belingogeo_import_func($arr) {
 
 }
 
+/**
+ * Выводит страницу экспорта городов (только Pro).
+ *
+ * @param mixed $arr Параметры страницы.
+ * @return void
+ */
 function belingogeo_export_func($arr) {
 
 	echo '<div class="wrap">';
@@ -97,6 +132,12 @@ function belingogeo_export_func($arr) {
 
 }
 
+/**
+ * Выводит страницу «О плагине» с полезными ссылками и соцсетями.
+ *
+ * @param mixed $arr Параметры страницы.
+ * @return void
+ */
 function belingo_geo_about_function($arr) {
 
 	echo '<div class="wrap">';
@@ -159,6 +200,12 @@ function belingo_geo_about_function($arr) {
 
 }
 
+/**
+ * Выводит основную страницу настроек плагина.
+ *
+ * @param mixed $arr Параметры страницы.
+ * @return void
+ */
 function belingo_geo_function($arr) {
 	global $settings_page;
 
@@ -182,6 +229,11 @@ function belingo_geo_function($arr) {
 }
 
 add_action( 'admin_notices', 'belingo_geo_custom_admin_notices' );
+/**
+ * Показывает уведомление об успешном сохранении настроек.
+ *
+ * @return void
+ */
 function belingo_geo_custom_admin_notices() {
  	global $settings_page;
 	if(isset( $_GET[ 'page' ] ) && $settings_page == $_GET[ 'page' ] && isset( $_GET[ 'settings-updated' ] ) && true == $_GET[ 'settings-updated' ]) {
@@ -190,6 +242,11 @@ function belingo_geo_custom_admin_notices() {
  
 }
 
+/**
+ * Регистрирует все опции, секции и поля страницы настроек.
+ *
+ * @return void
+ */
 function belingo_geo_settings() {
 	global $settings_page;
 	register_setting( 'belingo_geo_excludes', 'belingo_geo_exclude_posts' );
@@ -774,6 +831,14 @@ function belingo_geo_settings() {
 add_action( 'admin_init', 'belingo_geo_settings' );
 
 
+/**
+ * Отрисовывает поле настроек по его конфигурации.
+ *
+ * Поддерживаемые типы: `select`, `text`, `checkbox`, `radio`, `checkboxes`.
+ *
+ * @param array $args Конфигурация поля.
+ * @return void
+ */
 function belingo_geo_display_settings($args) {
 
 	$args = apply_filters('belingo_geo_display_settings', $args);

@@ -1,4 +1,10 @@
-<?php 
+<?php
+
+/**
+ * Удаление данных плагина при деинсталляции: удаляет все записи городов.
+ *
+ * @package BelingoGeo
+ */
 
 if( ! defined('WP_UNINSTALL_PLUGIN') )
 	exit;

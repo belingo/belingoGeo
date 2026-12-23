@@ -8,6 +8,8 @@
  * Version:     1.13.6
  * Text Domain: belingogeo
  * Domain Path: /languages
+ *
+ * @package BelingoGeo
  */
 
 define("BELINGO_GEO_PLUGIN_DIR", __DIR__);
@@ -41,6 +43,12 @@ define("BELINGO_GEO_VERSION", '1.13.6');
 add_action('template_redirect', 'belingoGeo_init_city');
 
 register_activation_hook( __FILE__, 'belingoGeo_install' ); 
+/**
+ * Активация плагина: регистрирует типы записей, создаёт системный город
+ * и заполняет значения опций по умолчанию.
+ *
+ * @return void
+ */
 function belingoGeo_install() {
 
 	belingoGeo_register_post_types();
@@ -76,6 +84,12 @@ function belingoGeo_install() {
 }
 
 register_deactivation_hook( __FILE__, 'belingoGeo_deactivation' );
+/**
+ * Деактивация плагина: сбрасывает правила перезаписи URL,
+ * чтобы маршруты городов не оставались в кэше.
+ *
+ * @return void
+ */
 function belingoGeo_deactivation() {
 
 	flush_rewrite_rules();
@@ -83,6 +97,11 @@ function belingoGeo_deactivation() {
 }
 
 add_action( 'init', 'belingoGeo_load_plugin_textdomain' );
+/**
+ * Подключает файлы локализации плагина из каталога /languages.
+ *
+ * @return void
+ */
 function belingoGeo_load_plugin_textdomain() {
 	load_plugin_textdomain( 'belingogeo', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' ); 
 }

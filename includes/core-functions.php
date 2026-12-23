@@ -1,5 +1,19 @@
 <?php
 
+/**
+ * Базовые функции плагина: работа с URL города, cookie и определение города.
+ *
+ * @package BelingoGeo
+ */
+
+/**
+ * Добавляет слаг города в URL. Если город не передан, берётся из cookie `geo_city`.
+ *
+ * @param string $url  Исходный URL.
+ * @param string $city Слаг города (необязательно).
+ * @return string URL с префиксом города.
+ * @uses belingogeo_insert_city_url()
+ */
 function belingoGeo_append_city_url($url, $city) {
 
 	$city = sanitize_title( $city );
@@ -21,6 +35,13 @@ function belingoGeo_append_city_url($url, $city) {
 
 }
 
+/**
+ * Вставляет слаг города после адреса сайта в URL.
+ *
+ * @param string $url  Исходный URL.
+ * @param string $city Слаг города.
+ * @return string Изменённый URL.
+ */
 function belingogeo_insert_city_url($url, $city) {
 
 	$city = sanitize_title( $city );
@@ -36,6 +57,13 @@ function belingogeo_insert_city_url($url, $city) {
 
 }
 
+/**
+ * Проверяет, содержит ли URL сегмент, совпадающий со слагом города.
+ *
+ * @param string $url Проверяемый URL.
+ * @return BelingoGeo_City|false Объект города или false.
+ * @uses belingogeo_get_city_by()
+ */
 function belingogeo_is_city_in_url($url) {
 
 	$pathAr = explode("/", $url);
@@ -54,6 +82,13 @@ function belingogeo_is_city_in_url($url) {
 
 }
 
+/**
+ * Удаляет слаг города из URL.
+ *
+ * @param string $url  URL с городом.
+ * @param string $city Слаг города.
+ * @return string URL без города.
+ */
 function belingogeo_remove_city_url($url, $city) {
 
 	$charset = mb_detect_encoding($url);
@@ -81,6 +116,12 @@ function belingogeo_remove_city_url($url, $city) {
 
 }
 
+/**
+ * Отдаёт CSV-файл на скачивание с корректными заголовками.
+ *
+ * @param string $file Абсолютный путь к файлу.
+ * @return void
+ */
 function belingogeo_download_csv_file($file) {
 
 	if ( function_exists( 'gc_enable' ) ) {
@@ -105,6 +146,11 @@ function belingogeo_download_csv_file($file) {
 
 }
 
+/**
+ * Возвращает список всех уникальных мета-ключей записей типа `cities`.
+ *
+ * @return array Массив строк `meta_key`.
+ */
 function belingogeo_get_all_meta_keys() {
     global $wpdb;
 
@@ -119,6 +165,12 @@ function belingogeo_get_all_meta_keys() {
 
 }
 
+/**
+ * Возвращает список городов (без системного `default-city`).
+ *
+ * @param array $args Дополнительные параметры WP_Query.
+ * @return BelingoGeo_City[] Массив объектов городов.
+ */
 function belingoGeo_get_cities($args = array()) {
 
 	$cities = [];
@@ -147,6 +199,11 @@ function belingoGeo_get_cities($args = array()) {
 
 }
 
+/**
+ * Удаляет cookie `nogeo` (пользователь отказался от определения города).
+ *
+ * @return void
+ */
 function belingogeo_remove_nogeo_cookie() {
 	if(isset($_COOKIE['nogeo'])) {
 		unset($_COOKIE['nogeo']);
@@ -154,6 +211,13 @@ function belingogeo_remove_nogeo_cookie() {
 	}
 }
 
+/**
+ * Сохраняет выбранный город в cookie `geo_city` на 14 дней.
+ *
+ * @param string $city_name Название города.
+ * @param string $city_slug Слаг города.
+ * @return void
+ */
 function belingogeo_save_geo_cookie($city_name, $city_slug) {
 	setcookie('geo_city', $city_slug, time()+1209600, COOKIEPATH, COOKIE_DOMAIN, false);
 	$city = belingogeo_get_city_by('slug', $city_slug);
@@ -162,6 +226,11 @@ function belingogeo_save_geo_cookie($city_name, $city_slug) {
 	}
 }
 
+/**
+ * Удаляет cookie выбранного города `geo_city`.
+ *
+ * @return void
+ */
 function belingogeo_remove_geo_cookie() {
 	if(isset($_COOKIE['geo_city'])) {
 		$city_name = sanitize_text_field($_COOKIE['geo_city']);
@@ -170,10 +239,21 @@ function belingogeo_remove_geo_cookie() {
 	}
 }
 
+/**
+ * Устанавливает cookie `nogeo`, чтобы не предлагать выбор города повторно.
+ *
+ * @return void
+ */
 function belingogeo_save_nogeo_cookie() {
 	setcookie('nogeo', 1, time()+1209600, COOKIEPATH, COOKIE_DOMAIN, false);
 }
 
+/**
+ * Сохраняет текущий определённый город в cookie.
+ *
+ * @return void
+ * @uses belingoGeo_get_current_city()
+ */
 function belingogeo_save_current_city_in_cookie() {
 	$city = belingoGeo_get_current_city();
 	if($city) {
@@ -182,6 +262,11 @@ function belingogeo_save_current_city_in_cookie() {
 	}
 }
 
+/**
+ * Возвращает город по умолчанию из настроек плагина.
+ *
+ * @return BelingoGeo_City|false
+ */
 function belingogeo_get_default_city() {
 
 	$default_city_id = get_option('belingo_geo_basic_default_nonecity');
@@ -197,6 +282,13 @@ function belingogeo_get_default_city() {
 
 }
 
+/**
+ * Находит город по ID, слагу или названию (с кэшированием в рамках запроса).
+ *
+ * @param string $by    Поле поиска: `id`, `slug` или `title`.
+ * @param mixed  $value Значение поля.
+ * @return BelingoGeo_City|false
+ */
 function belingogeo_get_city_by($by, $value) {
 
 	static $cache = [];
@@ -240,6 +332,11 @@ function belingogeo_get_city_by($by, $value) {
 	return false;
 }
 
+/**
+ * Определяет IP-адрес посетителя с учётом Cloudflare и X-Forwarded-For.
+ *
+ * @return string IP-адрес или пустая строка.
+ */
 function belingoGeo_getUserIP() {
 
 	// 1) Cloudflare (доверяем только если реально за Cloudflare)
@@ -265,6 +362,13 @@ function belingoGeo_getUserIP() {
 	return filter_var( $remote, FILTER_VALIDATE_IP ) ? $remote : '';
 }
 
+/**
+ * Подключает шаблон плагина. Тема может переопределить его в `belingogeo/{template}`.
+ *
+ * @param string $template Имя файла шаблона.
+ * @param array  $data     Данные, доступные внутри шаблона.
+ * @return void
+ */
 function belingogeo_load_template($template, $data = []) {
 
 	$template_dir_name = 'belingogeo';
@@ -278,6 +382,11 @@ function belingogeo_load_template($template, $data = []) {
 
 }
 
+/**
+ * Определяет город посетителя по IP (SxGeo) с суточным кэшем.
+ *
+ * @return BelingoGeo_City|false
+ */
 function belingoGeo_check_city() {
 
 	$ip = belingoGeo_getUserIP();
@@ -343,6 +452,12 @@ function belingoGeo_check_city() {
 	return $city;
 }
 
+/**
+ * Проверяет, относится ли запись к произвольному типу записей.
+ *
+ * @param int|WP_Post|null $post Запись или её ID.
+ * @return bool
+ */
 function belingoGeo_is_custom_post_type( $post = NULL ) {
 
     $all_custom_post_types = get_post_types( array ( '_builtin' => FALSE ) );
@@ -360,6 +475,14 @@ function belingoGeo_is_custom_post_type( $post = NULL ) {
 
 }
 
+/**
+ * Проверяет, разрешено ли генерировать правило перезаписи для данного маршрута.
+ * Исключает служебные маршруты (REST, sitemap, WooCommerce и т.д.).
+ *
+ * @param string $key  Ключ правила перезаписи.
+ * @param string $rule Значение правила.
+ * @return bool true — правило можно обрабатывать.
+ */
 function belingogeo_check_disallow_rule($key, $rule) {
 
 	$disallow_rules = [
@@ -544,6 +667,15 @@ function belingogeo_check_disallow_rule($key, $rule) {
 
 }
 
+/**
+ * Определяет, исключён ли текущий объект (запись, термин, тип, таксономия)
+ * из генерации URL города.
+ *
+ * @param int|string $object_id    ID объекта.
+ * @param string     $object       Класс объекта (`WP_Post`, `WP_Term`, …).
+ * @param string     $current_city Слаг проверяемого города.
+ * @return bool true — объект исключён.
+ */
 function belingogeo_is_exclude($object_id = '', $object = '', $current_city = '') {
 
 	if($current_city === '') {
@@ -697,6 +829,11 @@ function belingogeo_is_exclude($object_id = '', $object = '', $current_city = ''
 }
 
 if(!function_exists('belingoGeo_get_current_city')) {
+	/**
+	 * Возвращает текущий город посетителя.
+	 *
+	 * @return BelingoGeo_City|false
+	 */
 	function belingoGeo_get_current_city() {
 		global $belingogeo_cityObj;
 

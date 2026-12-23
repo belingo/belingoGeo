@@ -1,5 +1,12 @@
 <?php
 
+/**
+ * Интеграция с Yoast SEO: подстановка города в мета-теги, JSON-LD,
+ * хлебные крошки и sitemap.
+ *
+ * @package BelingoGeo
+ */
+
 add_filter('wpseo_metadesc', 'belingo_city_meta', 99);
 add_filter('wpseo_metakeywords', 'belingo_city_meta', 99);
 add_filter('wpseo_title', 'belingo_city_meta', 99);
@@ -9,6 +16,12 @@ add_filter('wpseo_opengraph_title', 'belingo_city_meta', 99);
 add_filter('wpseo_twitter_description', 'belingo_city_meta', 99);
 add_filter('wpseo_twitter_title', 'belingo_city_meta', 99);
 
+/**
+ * Раскрывает шорткоды в мета-тегах Yoast на фронтенде.
+ *
+ * @param string $s Значение мета-тега.
+ * @return string
+ */
 function belingo_city_meta($s) {
 
 	if( !is_search() && !is_admin() ) {
@@ -25,6 +38,12 @@ add_filter('wpseo_prev_rel_link', 'belingoGeo_wpseo_opengraph_urls', 9999, 1);
 add_filter('wpseo_next_rel_link', 'belingoGeo_wpseo_opengraph_urls', 9999, 1);
 add_filter('wpseo_opengraph_url', 'belingoGeo_wpseo_opengraph_urls', 9999, 1);
 add_filter('wpseo_canonical', 'belingoGeo_wpseo_opengraph_urls', 9999, 1);
+/**
+ * Добавляет город в canonical, og:url и rel-ссылки Yoast.
+ *
+ * @param string $u URL.
+ * @return string URL с городом.
+ */
 function belingoGeo_wpseo_opengraph_urls($u) {
 
 	$current_city = belingogeo_is_city_in_url($u);
@@ -41,6 +60,12 @@ function belingoGeo_wpseo_opengraph_urls($u) {
 }
 
 add_filter( 'wpseo_schema_breadcrumb', 'belingogeo_schema_breadcrumb', 99 );
+/**
+ * Добавляет город в JSON-LD разметку хлебных крошек Yoast.
+ *
+ * @param array $piece Данные разметки BreadcrumbList.
+ * @return array
+ */
 function belingogeo_schema_breadcrumb( $piece ) {
 	$allow = true;
 	if( get_option('belingo_geo_url_type') != 'subdomain' ) {
@@ -62,6 +87,12 @@ function belingogeo_schema_breadcrumb( $piece ) {
 }
 
 add_filter( 'wpseo_schema_webpage', 'belingogeo_wpseo_schema_webpage', 99, 1 );
+/**
+ * Добавляет город в JSON-LD разметку веб-страницы Yoast.
+ *
+ * @param array $data Данные разметки WebPage.
+ * @return array
+ */
 function belingogeo_wpseo_schema_webpage( $data ) {
 
 	$allow = true;
@@ -111,6 +142,12 @@ function belingogeo_wpseo_schema_webpage( $data ) {
 }
 
 add_filter( 'wpseo_breadcrumb_links', 'belingogeo_rewrite_yoast_breadcrumbs' );
+/**
+ * Переписывает ссылки хлебных крошек Yoast с учётом города.
+ *
+ * @param array $crumbs Элементы хлебных крошек.
+ * @return array
+ */
 function belingogeo_rewrite_yoast_breadcrumbs( $crumbs ) {
 
 	$allow = apply_filters( 'belingogeo_rewrite_yoast_breadcrumbs', true );
@@ -164,6 +201,13 @@ function belingogeo_rewrite_yoast_breadcrumbs( $crumbs ) {
 }
 
 add_filter( 'wpseo_sitemap_url', 'belingogeo_wpseo_sitemap_url', 10, 2 );
+/**
+ * Убирает из sitemap Yoast пустые URL.
+ *
+ * @param string $output XML-фрагмент.
+ * @param array  $url    Данные URL.
+ * @return string
+ */
 function belingogeo_wpseo_sitemap_url( $output, $url ) {
 
 	if( empty( $url['loc'] ) ) {

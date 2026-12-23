@@ -1,5 +1,17 @@
 <?php
 
+/**
+ * Правила перезаписи URL и вспомогательные функции ядра плагина.
+ *
+ * @package BelingoGeo
+ */
+
+/**
+ * Формирует правила перезаписи для XML-sitemap каждого города.
+ *
+ * @param BelingoGeo_City[] $cities Список городов.
+ * @return array Массив правил вида «регулярное выражение => параметры запроса».
+ */
 function belingogeo_rewrite_sitemaps($cities) {
 
 	$rules = [];
@@ -13,6 +25,12 @@ function belingogeo_rewrite_sitemaps($cities) {
 
 }
 
+/**
+ * Формирует правила перезаписи главной страницы для каждого города.
+ *
+ * @param BelingoGeo_City[] $cities Список городов.
+ * @return array Массив правил перезаписи.
+ */
 function belingogeo_rewrite_frontpage($cities) {
 
 	$rules = [];
@@ -32,6 +50,12 @@ function belingogeo_rewrite_frontpage($cities) {
 
 }
 
+/**
+ * Выполняет редиректы для города из cookie и убирает город из URL
+ * исключённых страниц.
+ *
+ * @return void
+ */
 function belingoGeo_city_url_redirect() {
 
 	$disable_urls = get_option('belingo_geo_basic_disable_url');
@@ -77,6 +101,12 @@ function belingoGeo_city_url_redirect() {
 
 }
 
+/**
+ * Инициализирует глобальный объект текущего города `$belingogeo_cityObj`
+ * на основе cookie и параметра запроса `geo_city`.
+ *
+ * @return void
+ */
 function belingoGeo_init_cityObj() {
 	global $belingogeo_cityObj;
 
@@ -98,6 +128,11 @@ function belingoGeo_init_cityObj() {
 
 }
 
+/**
+ * Создаёт системный город «Default» (`default-city`), если его ещё нет.
+ *
+ * @return void
+ */
 function belingogeo_create_default_city() {
 
 	$default_city = belingogeo_get_city_by('slug', 'default-city');
@@ -113,6 +148,14 @@ function belingogeo_create_default_city() {
 
 }
 
+/**
+ * Главная точка инициализации города на фронтенде: инициализация объекта,
+ * редиректы, сохранение cookie, генерация sitemap и выставление 404.
+ *
+ * Вызывается на хуке `template_redirect`.
+ *
+ * @return void
+ */
 function belingoGeo_init_city() {
 
 	belingoGeo_init_cityObj();

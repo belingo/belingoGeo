@@ -1,10 +1,10 @@
 <?php
 
-/*
-*
-* Showing city in list
-*
-*/
+/**
+ * Шаблон одного элемента списка городов.
+ *
+ * @package BelingoGeo
+ */
 
 defined( 'ABSPATH' ) || exit;
 

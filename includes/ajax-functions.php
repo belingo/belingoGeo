@@ -1,7 +1,18 @@
 <?php
 
+/**
+ * AJAX-обработчики плагина: список городов, вопрос о городе, запись cookie.
+ *
+ * @package BelingoGeo
+ */
+
 add_action('wp_ajax_nopriv_load_cities', 'belingogeo_load_cities');
 add_action('wp_ajax_load_cities', 'belingogeo_load_cities');
+/**
+ * Возвращает HTML-список городов (с опциональным поиском по `q`).
+ *
+ * @return void
+ */
 function belingogeo_load_cities() {
 
 	belingogeo_load_template('before_cities_list.php');
@@ -33,6 +44,12 @@ function belingogeo_load_cities() {
 
 add_action('wp_ajax_nopriv_show_city_question', 'show_city_question');
 add_action('wp_ajax_show_city_question', 'show_city_question');
+/**
+ * Показывает окно подтверждения/выбора города либо выполняет редирект,
+ * если включено принудительное подтверждение.
+ *
+ * @return void
+ */
 function show_city_question() {
 
 	$result = [];
@@ -89,6 +106,11 @@ function show_city_question() {
 
 add_action('wp_ajax_nopriv_get_widget_city', 'belingoGeo_get_widget_city');
 add_action('wp_ajax_get_widget_city', 'belingoGeo_get_widget_city');
+/**
+ * Возвращает название текущего города для виджета/сторонних интеграций.
+ *
+ * @return void
+ */
 function belingoGeo_get_widget_city() {
 
 	$city = belingoGeo_get_current_city();
@@ -125,6 +147,11 @@ function belingoGeo_get_widget_city() {
 
 add_action('wp_ajax_nopriv_write_city_cookie', 'belingoGeo_write_city_cookie');
 add_action('wp_ajax_write_city_cookie', 'belingoGeo_write_city_cookie');
+/**
+ * Сохраняет выбранный город в cookie и возвращает URL для редиректа.
+ *
+ * @return void
+ */
 function belingoGeo_write_city_cookie() {
 
 	$data = [
@@ -178,6 +205,11 @@ function belingoGeo_write_city_cookie() {
 
 add_action('wp_ajax_nopriv_write_nogeo_cookie', 'belingoGeo_write_nogeo_cookie');
 add_action('wp_ajax_write_nogeo_cookie', 'belingoGeo_write_nogeo_cookie');
+/**
+ * Сохраняет отказ пользователя от выбора города (cookie `nogeo`).
+ *
+ * @return void
+ */
 function belingoGeo_write_nogeo_cookie() {
 
 	if(isset($_POST['back_url'])) {

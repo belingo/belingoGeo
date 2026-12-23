@@ -1,5 +1,16 @@
 <?php
 
+/**
+ * Генерация гео-зависимых XML-sitemap и интеграция с Yoast SEO.
+ *
+ * @package BelingoGeo
+ */
+
+/**
+ * Формирует XML-sitemap для города по параметрам запроса и выводит его.
+ *
+ * @return void
+ */
 function belingogeo_generate_sitemap() {
 
 	$city = get_query_var('city_sitemap');
@@ -38,6 +49,11 @@ function belingogeo_generate_sitemap() {
 
 // Добавление новых sitemap в Yaost SEO Sitemap
 add_filter('wpseo_sitemap_index', 'belingogeo_modify_yaost_sitemap');
+/**
+ * Добавляет гео-sitemap городов в индекс sitemap Yoast SEO.
+ *
+ * @return string XML-фрагмент индекса sitemap.
+ */
 function belingogeo_modify_yaost_sitemap() {
 
 	$xml = '';
@@ -185,6 +201,14 @@ function belingogeo_modify_yaost_sitemap() {
 
 }
 
+/**
+ * Возвращает URL записей (post) для sitemap города.
+ *
+ * @param string $city     Слаг города.
+ * @param int    $per_page Количество URL на страницу.
+ * @param int    $page     Номер страницы.
+ * @return array Массив элементов `[loc, lastmod]`.
+ */
 function belingoGeo_get_sitemap_post_urls($city,$per_page,$page) {
 
 	$urls = [];
@@ -232,6 +256,14 @@ function belingoGeo_get_sitemap_post_urls($city,$per_page,$page) {
 
 }
 
+/**
+ * Возвращает URL страниц (page) для sitemap города.
+ *
+ * @param string $city     Слаг города.
+ * @param int    $per_page Количество URL на страницу.
+ * @param int    $page     Номер страницы.
+ * @return array Массив элементов `[loc, lastmod]`.
+ */
 function belingoGeo_get_sitemap_page_urls($city,$per_page,$page) {
 
 	$urls = [];
@@ -274,6 +306,15 @@ function belingoGeo_get_sitemap_page_urls($city,$per_page,$page) {
 	
 }
 
+/**
+ * Возвращает URL записей произвольного типа для sitemap города.
+ *
+ * @param string $city      Слаг города.
+ * @param int    $per_page  Количество URL на страницу.
+ * @param int    $page      Номер страницы.
+ * @param string $post_type Тип записей.
+ * @return array Массив элементов `[loc, lastmod]`.
+ */
 function belingoGeo_get_sitemap_custom_posts_urls($city,$per_page,$page,$post_type) {
 
 	$urls = [];
@@ -308,6 +349,13 @@ function belingoGeo_get_sitemap_custom_posts_urls($city,$per_page,$page,$post_ty
 	
 }
 
+/**
+ * Возвращает URL терминов таксономии для sitemap города.
+ *
+ * @param string $city     Слаг города.
+ * @param string $taxonomy Имя таксономии.
+ * @return array Массив элементов `[loc, lastmod]`.
+ */
 function belingoGeo_get_sitemap_taxonomies_urls($city,$taxonomy) {
 
 	$urls = [];
@@ -338,6 +386,12 @@ function belingoGeo_get_sitemap_taxonomies_urls($city,$taxonomy) {
 	
 }
 
+/**
+ * Выводит XML-документ sitemap с нужными заголовками.
+ *
+ * @param array $urls Массив элементов `[loc, lastmod]`.
+ * @return void
+ */
 function belingoGeo_get_xml($urls) {
 
 	$headers = [
@@ -378,6 +432,12 @@ function belingoGeo_get_xml($urls) {
 
 }
 
+/**
+ * Проверяет доступность URL (используется для XSL-стиля sitemap Yoast).
+ *
+ * @param string $url Проверяемый URL.
+ * @return bool true, если ресурс доступен.
+ */
 function check_url($url) {
 
 	$headers = @get_headers($url);
@@ -389,6 +449,12 @@ function check_url($url) {
 
 }
 
+/**
+ * Формирует XML-элемент `<url>` для sitemap.
+ *
+ * @param array $url Элемент `[loc, lastmod]`.
+ * @return string XML-фрагмент.
+ */
 function belingoGeo_get_xml_sitemap_url($url) {
 
 	return '	<url>' . "\n" .
@@ -398,6 +464,12 @@ function belingoGeo_get_xml_sitemap_url($url) {
 
 }
 
+/**
+ * Формирует XML-элемент `<sitemap>` для индекса sitemap.
+ *
+ * @param array $url Элемент `[loc, lastmod]`.
+ * @return string XML-фрагмент.
+ */
 function belingoGeo_get_xml_sitemap($url) {
 
 	return '<sitemap>' . "\n" .

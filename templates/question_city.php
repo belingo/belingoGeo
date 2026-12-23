@@ -1,10 +1,10 @@
 <?php
 
-/*
-*
-* City Confirmation Window Template
-*
-*/
+/**
+ * Шаблон окна подтверждения определённого города.
+ *
+ * @package BelingoGeo
+ */
 
 defined( 'ABSPATH' ) || exit;
 

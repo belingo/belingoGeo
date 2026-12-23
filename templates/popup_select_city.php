@@ -1,3 +1,10 @@
+<?php
+/**
+ * Шаблон всплывающего окна выбора города с настраиваемыми текстами.
+ *
+ * @package BelingoGeo
+ */
+?>
 <div id="cityChange" class="popup-window popup-window-with-titlebar pop-up city-change">
   <div class="popup-window-titlebar" id="popup-window-titlebar-cityChange">
     <span><?php esc_html_e($data['header']); ?></span>

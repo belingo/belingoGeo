@@ -1,6 +1,18 @@
 <?php
 
+/**
+ * Административная часть плагина: типы записей, мета-боксы города,
+ * поля регионов, сохранение данных и AJAX-поиск.
+ *
+ * @package BelingoGeo
+ */
+
 add_action( 'init', 'belingoGeo_register_post_types' );
+/**
+ * Регистрирует тип записей `cities` и таксономию регионов `bg_regions`.
+ *
+ * @return void
+ */
 function belingoGeo_register_post_types() {
 
 	// Города
@@ -64,6 +76,11 @@ function belingoGeo_register_post_types() {
 }
 
 add_action( "admin_init", "belingoGeo_cities_fields", 1 );
+/**
+ * Добавляет мета-боксы полей города и блок исключения из городов.
+ *
+ * @return void
+ */
 function belingoGeo_cities_fields() {
 	add_meta_box( "cities_eng_field", __('In English', 'belingogeo'), "belingoGeo_cities_eng_field", "cities", "normal", "high" );
 	add_meta_box( "cities_padej1_field", __('Prepositional', 'belingogeo'), "belingoGeo_cities_padej1_field", "cities", "normal", "high" );
@@ -84,6 +101,11 @@ function belingoGeo_cities_fields() {
 
 }
 
+/**
+ * Выводит блок исключения записи из отдельных городов (только в Pro).
+ *
+ * @return void
+ */
 function belingogeo_exclude_cities_field() {
 
 	if( !function_exists( 'belingogeopro_exclude_cities_field') ) {
@@ -96,6 +118,11 @@ function belingogeo_exclude_cities_field() {
 
 }
 
+/**
+ * Мета-бокс: название города на английском.
+ *
+ * @return void
+ */
 function belingoGeo_cities_eng_field() {
 	global $post;
 
@@ -109,6 +136,11 @@ function belingoGeo_cities_eng_field() {
 
 }
 
+/**
+ * Мета-бокс: название города в предложном падеже.
+ *
+ * @return void
+ */
 function belingoGeo_cities_padej1_field() {
 	global $post;
 
@@ -122,6 +154,11 @@ function belingoGeo_cities_padej1_field() {
 
 }
 
+/**
+ * Мета-бокс: название города в дательном падеже.
+ *
+ * @return void
+ */
 function belingoGeo_cities_padej2_field() {
 	global $post;
 
@@ -135,6 +172,11 @@ function belingoGeo_cities_padej2_field() {
 
 }
 
+/**
+ * Мета-бокс: название города в родительном падеже.
+ *
+ * @return void
+ */
 function belingoGeo_cities_padej3_field() {
 	global $post;
 
@@ -148,6 +190,11 @@ function belingoGeo_cities_padej3_field() {
 
 }
 
+/**
+ * Мета-бокс: телефон города.
+ *
+ * @return void
+ */
 function belingoGeo_cities_phone_field() {
 	global $post;
 
@@ -162,6 +209,11 @@ function belingoGeo_cities_phone_field() {
 
 }
 
+/**
+ * Мета-бокс: HTML-ссылка телефона города.
+ *
+ * @return void
+ */
 function belingoGeo_cities_phone_link_field() {
 	global $post;
 
@@ -176,6 +228,11 @@ function belingoGeo_cities_phone_link_field() {
 
 }
 
+/**
+ * Мета-бокс: адрес города.
+ *
+ * @return void
+ */
 function belingoGeo_cities_address_field() {
 	global $post;
 
@@ -189,6 +246,11 @@ function belingoGeo_cities_address_field() {
 
 }
 
+/**
+ * Мета-бокс: дополнительные точки контактов города.
+ *
+ * @return void
+ */
 function belingoGeo_cities_addon_contacts_field() {
 	global $post;
 
@@ -249,6 +311,12 @@ function belingoGeo_cities_addon_contacts_field() {
 }
 
 add_action( 'save_post', 'belingoGeo_save_city' );
+/**
+ * Сохраняет мета-поля города и при необходимости пересобирает слаг.
+ *
+ * @param int $post_id ID сохраняемой записи.
+ * @return void|false
+ */
 function belingoGeo_save_city( $post_id ) {
 
 	global $post;
@@ -334,6 +402,14 @@ function belingoGeo_save_city( $post_id ) {
 }
 
 add_filter( 'wp_unique_term_slug', 'belingogeo_unique_term_slug_filter', 10, 3 );
+/**
+ * Генерирует транслитерированный слаг для терминов регионов.
+ *
+ * @param string   $slug          Исходный слаг.
+ * @param WP_Term  $term          Термин.
+ * @param string   $original_slug Оригинальный слаг.
+ * @return string
+ */
 function belingogeo_unique_term_slug_filter( $slug, $term, $original_slug ){
 
 	if($term->taxonomy == 'bg_regions') {
@@ -346,6 +422,12 @@ function belingogeo_unique_term_slug_filter( $slug, $term, $original_slug ){
 	return $slug;
 }
  
+/**
+ * Транслитерирует кириллицу в латиницу для слагов городов и регионов.
+ *
+ * @param string $title Исходная строка.
+ * @return string Транслитерированная строка.
+ */
 function belingogeo_translit_city($title) {
 	
 	$map = array(
@@ -372,6 +454,13 @@ function belingogeo_translit_city($title) {
 }
 
 add_filter( 'posts_where', 'belingogeo_posts_where', 10, 2 );
+/**
+ * Добавляет условие поиска городов по названию в SQL-запрос.
+ *
+ * @param string   $where    Условие WHERE.
+ * @param WP_Query $wp_query Объект запроса.
+ * @return string
+ */
 function belingogeo_posts_where( $where, $wp_query ) {
     global $wpdb;
     if ( $title = $wp_query->get( 'search_city' ) ) {
@@ -381,6 +470,11 @@ function belingogeo_posts_where( $where, $wp_query ) {
 }
 
 add_action( 'wp_ajax_getcitiescallback', 'belingoGeo_get_cities_ajax_callback' );
+/**
+ * AJAX: поиск городов по названию (для select2).
+ *
+ * @return void
+ */
 function belingoGeo_get_cities_ajax_callback() {
 
 	if(isset($_GET['q'])) {
@@ -408,6 +502,11 @@ function belingoGeo_get_cities_ajax_callback() {
 }
 
 add_action( 'wp_ajax_getpostscallback', 'belingoGeo_get_posts_ajax_callback' );
+/**
+ * AJAX: поиск записей (post) для select2.
+ *
+ * @return void
+ */
 function belingoGeo_get_posts_ajax_callback() {
 
 	if(isset($_GET['q'])) {
@@ -433,6 +532,11 @@ function belingoGeo_get_posts_ajax_callback() {
 }
 
 add_action( 'wp_ajax_getpagescallback', 'belingoGeo_get_pages_ajax_callback' );
+/**
+ * AJAX: список страниц (page) для select2.
+ *
+ * @return void
+ */
 function belingoGeo_get_pages_ajax_callback() {
 	$return         = array();
 	$search_results = new WP_Query( array(
@@ -452,6 +556,11 @@ function belingoGeo_get_pages_ajax_callback() {
 }
 
 add_action( 'wp_ajax_gettermscallback', 'belingoGeo_get_terms_ajax_callback' );
+/**
+ * AJAX: список категорий для select2.
+ *
+ * @return void
+ */
 function belingoGeo_get_terms_ajax_callback() {
 	$return         = array();
 	$search_results = get_terms( array(
@@ -469,6 +578,11 @@ function belingoGeo_get_terms_ajax_callback() {
 }
 
 add_action( 'wp_ajax_gettagscallback', 'belingoGeo_get_tags_ajax_callback' );
+/**
+ * AJAX: список меток для select2.
+ *
+ * @return void
+ */
 function belingoGeo_get_tags_ajax_callback() {
 	$return         = array();
 	$search_results = get_terms( array(
@@ -486,6 +600,12 @@ function belingoGeo_get_tags_ajax_callback() {
 }
 
 add_action( 'bg_regions_add_form_fields', 'belingogeo_bg_regions_add_term_fields' );
+/**
+ * Выводит поля региона на странице добавления термина.
+ *
+ * @param string $taxonomy Имя таксономии.
+ * @return void
+ */
 function belingogeo_bg_regions_add_term_fields( $taxonomy ) {
 
 	echo '<div class="form-field">
@@ -500,6 +620,13 @@ function belingogeo_bg_regions_add_term_fields( $taxonomy ) {
 }
 
 add_action( 'bg_regions_edit_form_fields', 'belingogeo_bg_regions_edit_term_fields', 10, 2 );
+/**
+ * Выводит поля региона на странице редактирования термина.
+ *
+ * @param WP_Term $term     Термин.
+ * @param string  $taxonomy Имя таксономии.
+ * @return void
+ */
 function belingogeo_bg_regions_edit_term_fields( $term, $taxonomy ) {
 
 	$phone = get_term_meta( $term->term_id, 'bg_regions_phone', true );
@@ -522,6 +649,12 @@ function belingogeo_bg_regions_edit_term_fields( $term, $taxonomy ) {
 
 add_action( 'created_bg_regions', 'belingogeo_bg_regions_save_term_fields' );
 add_action( 'edited_bg_regions', 'belingogeo_bg_regions_save_term_fields' );
+/**
+ * Сохраняет мета-поля региона (телефон, адрес).
+ *
+ * @param int $term_id ID термина.
+ * @return void
+ */
 function belingogeo_bg_regions_save_term_fields( $term_id ) {
 	
 	if(isset($_POST['bg_regions_phone'])) {
@@ -543,6 +676,11 @@ function belingogeo_bg_regions_save_term_fields( $term_id ) {
 }
 
 add_action( 'admin_enqueue_scripts', 'belingoGeo_scripts_admin' );
+/**
+ * Подключает стили и скрипты плагина в админке.
+ *
+ * @return void
+ */
 function belingoGeo_scripts_admin() {
 	if( !wp_style_is( 'select2' ) ) {
 		wp_enqueue_style( 'select2', BELINGO_GEO_PLUGIN_URL . '/css/select2.min.css' );

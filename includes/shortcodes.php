@@ -1,6 +1,18 @@
 <?php
 
+/**
+ * Шорткоды плагина Belingo.GeoCity.
+ *
+ * @package BelingoGeo
+ */
+
 add_shortcode('belingogeo_city_field', 'belingogeo_city_field_shortcode');
+/**
+ * Выводит поле города: название, слаг или произвольное мета-поле.
+ *
+ * @param array $atts Атрибуты шорткода (`field`).
+ * @return string Значение поля города.
+ */
 function belingogeo_city_field_shortcode($atts) {
 
 	$atts = shortcode_atts( [
@@ -44,6 +56,13 @@ function belingogeo_city_field_shortcode($atts) {
 }
 
 add_shortcode("belingogeo_city_content", "belingogeo_city_content_shortcode");
+/**
+ * Выводит содержимое только для указанных (или всех остальных) городов.
+ *
+ * @param array  $atts    Атрибуты: `city` (список слагов через запятую), `exclude` (0/1).
+ * @param string $content Контент шорткода.
+ * @return string Контент или пустая строка.
+ */
 function belingogeo_city_content_shortcode($atts, $content) {
 
 	$atts = shortcode_atts( [
@@ -104,6 +123,13 @@ function belingogeo_city_content_shortcode($atts, $content) {
 }
 
 add_shortcode("belingogeo_select_city", "belingoGeo_select_city_shortcode");
+/**
+ * Выводит селектор выбора города.
+ *
+ * @deprecated Устаревший шорткод. Используйте `[belingogeo_selector]`.
+ * @param array $atts Атрибуты: `show` (`mobile`|`desktop`).
+ * @return string HTML селектора.
+ */
 function belingoGeo_select_city_shortcode($atts) {
 
 	$atts = shortcode_atts( [
@@ -130,6 +156,12 @@ function belingoGeo_select_city_shortcode($atts) {
 }
 
 add_shortcode("belingogeo_popup_select_city", "belingoGeo_popup_select_city_shortcode");
+/**
+ * Выводит всплывающее окно выбора города.
+ *
+ * @param array $atts Атрибуты шорткода.
+ * @return string HTML окна.
+ */
 function belingoGeo_popup_select_city_shortcode($atts) {
 
 	$data = [];
@@ -147,6 +179,12 @@ function belingoGeo_popup_select_city_shortcode($atts) {
 }
 
 add_shortcode("belingogeo_selector", "belingoGeo_selector_shortcode");
+/**
+ * Выводит блок «селектор + вопрос о городе». Рекомендуемый шорткод выбора города.
+ *
+ * @param array $atts Атрибуты: `show_question` (`false` — скрыть вопрос).
+ * @return string HTML блока.
+ */
 function belingoGeo_selector_shortcode($atts) {
 
 	$atts = shortcode_atts( [
@@ -170,6 +208,12 @@ function belingoGeo_selector_shortcode($atts) {
 }
 
 add_shortcode('belingogeo_region_field', 'belingogeo_region_field_shortcode');
+/**
+ * Выводит поле региона текущего города.
+ *
+ * @param array $atts Атрибуты: `field` (`bg_regions_name`, `bg_regions_slug` или мета-ключ).
+ * @return string Значение поля региона.
+ */
 function belingogeo_region_field_shortcode($atts) {
 
 	$atts = shortcode_atts( [
@@ -210,6 +254,13 @@ function belingogeo_region_field_shortcode($atts) {
 }
 
 add_shortcode("belingogeo_region_content", "belingogeo_region_content_shortcode");
+/**
+ * Выводит содержимое для городов указанного региона (или всех остальных).
+ *
+ * @param array  $atts    Атрибуты: `region` (список слагов), `exclude` (0/1).
+ * @param string $content Контент шорткода.
+ * @return string Контент или пустая строка.
+ */
 function belingogeo_region_content_shortcode($atts, $content) {
 
 	$atts = shortcode_atts( [
@@ -276,51 +327,114 @@ function belingogeo_region_content_shortcode($atts, $content) {
 */
 
 add_shortcode("city", "belingoGeo_city_shortcode");
+/**
+ * Устаревший шорткод `[city]`.
+ *
+ * @deprecated Используйте `[belingogeo_city_field field="city_name"]`.
+ * @return string
+ */
 function belingoGeo_city_shortcode() {
 	return do_shortcode('[belingogeo_city_field field="city_name"]');
 }
 
 add_shortcode("widget_city", "belingoGeo_widget_city_shortcode");
+/**
+ * Устаревший шорткод `[widget_city]`.
+ *
+ * @deprecated Используйте `[belingogeo_city_field field="city_name"]`.
+ * @return string
+ */
 function belingoGeo_widget_city_shortcode() {
 	return do_shortcode('[belingogeo_city_field field="city_name"]');
 }
 
 add_shortcode("city_field", "belingoGeo_city_field_shortcode_deprecated");
+/**
+ * Устаревший шорткод `[city_field]`.
+ *
+ * @deprecated Используйте `[belingogeo_city_field]`.
+ * @param array $atts Атрибуты шорткода.
+ * @return string
+ */
 function belingoGeo_city_field_shortcode_deprecated($atts) {
 	return belingogeo_city_field_shortcode($atts);
 }
 
 add_shortcode("city_content", "belingoGeo_city_content_shortcode_deprecated");
+/**
+ * Устаревший шорткод `[city_content]`.
+ *
+ * @deprecated Используйте `[belingogeo_city_content]`.
+ * @param array  $atts    Атрибуты шорткода.
+ * @param string $content Контент.
+ * @return string
+ */
 function belingoGeo_city_content_shortcode_deprecated($atts, $content) {
 	return belingogeo_city_content_shortcode($atts, $content);
 }
 
 add_shortcode("city_padej1", "belingoGeo_city_padej1_shortcode");
+/**
+ * Устаревший шорткод `[city_padej1]` (предложный падеж).
+ *
+ * @deprecated Используйте `[belingogeo_city_field field="city_padej1"]`.
+ * @return string
+ */
 function belingoGeo_city_padej1_shortcode() {
 	return do_shortcode('[belingogeo_city_field field="city_padej1"]');
 }
 
 add_shortcode("city_padej2", "belingoGeo_city_padej2_shortcode");
+/**
+ * Устаревший шорткод `[city_padej2]` (дательный падеж).
+ *
+ * @deprecated Используйте `[belingogeo_city_field field="city_padej2"]`.
+ * @return string
+ */
 function belingoGeo_city_padej2_shortcode() {
 	return do_shortcode('[belingogeo_city_field field="city_padej2"]');
 }
 
 add_shortcode("city_padej3", "belingoGeo_city_padej3_shortcode");
+/**
+ * Устаревший шорткод `[city_padej3]` (родительный падеж).
+ *
+ * @deprecated Используйте `[belingogeo_city_field field="city_padej3"]`.
+ * @return string
+ */
 function belingoGeo_city_padej3_shortcode() {
 	return do_shortcode('[belingogeo_city_field field="city_padej3"]');
 }
 
 add_shortcode("city_phone", "belingoGeo_city_phone_shortcode");
+/**
+ * Устаревший шорткод `[city_phone]`.
+ *
+ * @deprecated Используйте `[belingogeo_city_field field="city_phone"]`.
+ * @return string
+ */
 function belingoGeo_city_phone_shortcode() {
 	return do_shortcode('[belingogeo_city_field field="city_phone"]');
 }
 
 add_shortcode("city_address", "belingoGeo_city_address_shortcode");
+/**
+ * Устаревший шорткод `[city_address]`.
+ *
+ * @deprecated Используйте `[belingogeo_city_field field="city_address"]`.
+ * @return string
+ */
 function belingoGeo_city_address_shortcode() {
 	return do_shortcode('[belingogeo_city_field field="city_address"]');
 }
 
 add_shortcode("cities_addon_contacts", "belingoGeo_cities_addon_contacts_shortcode");
+/**
+ * Выводит дополнительные точки контактов текущего города.
+ *
+ * @deprecated Функциональность перенесена в шаблоны.
+ * @return string HTML списка точек.
+ */
 function belingoGeo_cities_addon_contacts_shortcode() {
 	
 	$city = belingoGeo_get_current_city();
@@ -355,6 +469,12 @@ function belingoGeo_cities_addon_contacts_shortcode() {
 }
 
 add_shortcode("select_city", "belingoGeo_select_city_shortcode_deprecated");
+/**
+ * Устаревший шорткод `[select_city]`.
+ *
+ * @deprecated Используйте `[belingogeo_selector]`.
+ * @return string
+ */
 function belingoGeo_select_city_shortcode_deprecated() {
 	return do_shortcode('[belingogeo_select_city]');
 }

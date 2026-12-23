@@ -1,10 +1,10 @@
 <?php
 
-/*
-*
-* Window with cities list
-*
-*/
+/**
+ * Шаблон всплывающего окна со списком городов для выбора города.
+ *
+ * @package BelingoGeo
+ */
 
 defined( 'ABSPATH' ) || exit;
 

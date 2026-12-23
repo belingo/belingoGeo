@@ -1,6 +1,19 @@
 <?php
 
+/**
+ * Интеграция с WooCommerce: добавление города в хлебные крошки.
+ *
+ * @package BelingoGeo
+ */
+
 add_filter( 'woocommerce_get_breadcrumb', 'belingoGeo_breadcrumb_hook', 10, 2 );
+/**
+ * Добавляет город в хлебные крошки WooCommerce, если включено в настройках.
+ *
+ * @param array $crumbs Элементы хлебных крошек.
+ * @param mixed $obj    Объект крошек.
+ * @return array Изменённые хлебные крошки.
+ */
 function belingoGeo_breadcrumb_hook($crumbs, $obj) {
 
 	$belingo_geo_basic_show_in_breadcrumbs = get_option( 'belingo_geo_basic_show_in_breadcrumbs' );

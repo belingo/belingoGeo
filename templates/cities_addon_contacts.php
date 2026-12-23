@@ -1,3 +1,10 @@
+<?php
+/**
+ * Шаблон вывода дополнительных точек контактов города.
+ *
+ * @package BelingoGeo
+ */
+?>
 <?php if($result) {?>
 	<style type="text/css">
 		.contacts-container {

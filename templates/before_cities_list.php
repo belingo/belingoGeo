@@ -1,10 +1,10 @@
 <?php
 
-/*
-*
-* Showing before cities list
-*
-*/
+/**
+ * Открывающая разметка списка городов и хук `belingogeo_before_cities_list`.
+ *
+ * @package BelingoGeo
+ */
 
 defined( 'ABSPATH' ) || exit;
 
