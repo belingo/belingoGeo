@@ -1,5 +1,16 @@
+/**
+ * Belingo.GeoCity — скрипт админки.
+ *
+ * Инициализирует поля select2 на странице настроек: выбор города по умолчанию
+ * и списки исключений (записи, страницы, категории, метки) с AJAX-поиском.
+ *
+ * @package BelingoGeo
+ */
 jQuery(function ($) {
 
+  /**
+   * Поле выбора города по умолчанию (AJAX-действие `getcitiescallback`).
+   */
   $('#belingo_geo_basic_default_nonecity').select2({
     ajax: {
       url: ajaxurl,
@@ -29,6 +40,9 @@ jQuery(function ($) {
     minimumInputLength: 2
   });
 
+  /**
+   * Список исключаемых записей (AJAX-действие `getpostscallback`).
+   */
   $('#belingo_geo_exclude_posts').select2({
     ajax: {
       url: ajaxurl,
@@ -58,6 +72,9 @@ jQuery(function ($) {
     minimumInputLength: 3
   });
 
+  /**
+   * Список исключаемых страниц (AJAX-действие `getpagescallback`).
+   */
   $('#belingo_geo_exclude_pages').select2({
     ajax: {
       url: ajaxurl,
@@ -87,6 +104,9 @@ jQuery(function ($) {
     minimumInputLength: 0
   });
 
+  /**
+   * Список исключаемых категорий (AJAX-действие `gettermscallback`).
+   */
   $('#belingo_geo_exclude_terms').select2({
     ajax: {
       url: ajaxurl,
@@ -116,6 +136,9 @@ jQuery(function ($) {
     minimumInputLength: 0
   });
 
+  /**
+   * Список исключаемых меток (AJAX-действие `gettagscallback`).
+   */
   $('#belingo_geo_exclude_tags').select2({
     ajax: {
       url: ajaxurl,
