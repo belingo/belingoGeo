@@ -38,8 +38,10 @@ function belingogeo_close_all_popups() {
 	document.querySelectorAll('.bg-popup-visible').forEach(function(popup) {
 		popup.classList.remove('bg-popup-visible');
 	});
-	document.querySelector('.popup-window-overlay').style.display = 'none';
-	//document.body.style.overflow = '';
+	if( document.querySelector('.popup-window-overlay') ) {
+		document.querySelector('.popup-window-overlay').style.display = 'none';
+	}
+	document.body.style.overflow = '';
 }
 
 /**
