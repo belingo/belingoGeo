@@ -42,9 +42,12 @@ async function belingogeo_getWidgetCity() {
 		}
 		const result = await response.text();
 		if (result) {
-			var geolocation_value = document.querySelector('.geolocation__value');
-			if (geolocation_value) {
-				geolocation_value.innerHTML = result;
+			if( document.querySelector('.geolocation__value') ) {
+				document.querySelectorAll('.geolocation__value').forEach( el => {
+					if (el) {
+						el.innerHTML = result;
+					}
+				});
 			}
 		}
 	} catch (error) {
