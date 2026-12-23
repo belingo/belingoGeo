@@ -242,50 +242,27 @@ function belingogeo_get_city_by($by, $value) {
 
 function belingoGeo_getUserIP() {
 
-	$client = '';
-	$remote = '';
-	$forward = '';
+	// 1) Cloudflare (доверяем только если реально за Cloudflare)
+	if ( ! empty( $_SERVER['HTTP_CF_CONNECTING_IP'] ) ) {
+		$ip = trim( $_SERVER['HTTP_CF_CONNECTING_IP'] );
+		if ( filter_var( $ip, FILTER_VALIDATE_IP ) ) {
+			return $ip;
+		}
+	}
 
-    if(isset($_SERVER["HTTP_CF_CONNECTING_IP"])) {
-        $REMOTE_ADDR = sanitize_text_field($_SERVER["HTTP_CF_CONNECTING_IP"]);
-        $HTTP_CLIENT_IP = sanitize_text_field($_SERVER["HTTP_CF_CONNECTING_IP"]);
-    }
+	// 2) X-Forwarded-For — первый валидный адрес из списка
+	if ( ! empty( $_SERVER['HTTP_X_FORWARDED_FOR'] ) ) {
+		foreach ( explode( ',', $_SERVER['HTTP_X_FORWARDED_FOR'] ) as $candidate ) {
+			$candidate = trim( $candidate );
+			if ( filter_var( $candidate, FILTER_VALIDATE_IP ) ) {
+				return $candidate;
+			}
+		}
+	}
 
-    if(isset($HTTP_CLIENT_IP)) {
-    	$client  = $HTTP_CLIENT_IP;
-    }else{
-    	if(isset($_SERVER['HTTP_CLIENT_IP'])) {
-    		$client = sanitize_text_field($_SERVER['HTTP_CLIENT_IP']);
-    	}
-    }
-
-    if(isset($_SERVER['HTTP_X_FORWARDED_FOR'])) {
-    	$forward = sanitize_text_field($_SERVER['HTTP_X_FORWARDED_FOR']);
-    }
-
-    if(isset($REMOTE_ADDR)) {
-    	$remote  = $REMOTE_ADDR;
-    }else{
-    	if(isset($_SERVER['REMOTE_ADDR'])) {
-    		$remote = sanitize_text_field($_SERVER['REMOTE_ADDR']);
-    	}
-    }
-
-    if(filter_var($client, FILTER_VALIDATE_IP))
-    {
-        $ip = $client;
-    }
-    elseif(filter_var($forward, FILTER_VALIDATE_IP))
-    {
-        $ip = $forward;
-    }
-    else
-    {
-        $ip = $remote;
-    }
-
-    return $ip;
-
+	// 3) REMOTE_ADDR
+	$remote = isset( $_SERVER['REMOTE_ADDR'] ) ? trim( $_SERVER['REMOTE_ADDR'] ) : '';
+	return filter_var( $remote, FILTER_VALIDATE_IP ) ? $remote : '';
 }
 
 function belingogeo_load_template($template, $data = []) {
@@ -303,44 +280,67 @@ function belingogeo_load_template($template, $data = []) {
 
 function belingoGeo_check_city() {
 
-	require WP_PLUGIN_DIR . '/belingogeo/vendor/SxGeo/SxGeo.php';
+	$ip = belingoGeo_getUserIP();
 
-	$SxGeo = new SxGeo(WP_PLUGIN_DIR . '/belingogeo/vendor/SxGeo/SxGeoCity.dat', SXGEO_BATCH | SXGEO_MEMORY);
+	if ( empty( $ip ) || ! filter_var( $ip, FILTER_VALIDATE_IP ) ) {
+		return belingogeo_get_default_city();
+	}
 
-	$sg = $SxGeo->getCity(belingoGeo_getUserIP());
-	
-	if(isset($sg['city']['name_ru']) && !empty($sg['city']['name_ru'])) {
-		$city = belingogeo_get_city_by('title', $sg['city']['name_ru']);
-		if(!$city) {
-			$belingo_geo_basic_finding_nonecity = get_option('belingo_geo_basic_finding_nonecity');
-			if($belingo_geo_basic_finding_nonecity) {
-				$city = new BelingoGeo_City();
-				$city->set_name($sg['city']['name_ru']);
-				$city->set_slug(strtolower($sg['city']['name_en']));
+	// 1) Кэш по IP на сутки (пустая строка — валидный negative cache)
+	$cache_key = 'bg_geo_' . md5( $ip );
+	$city_name = get_transient( $cache_key );
+
+	if ( false === $city_name ) {
+
+		$city_name = '';
+		$db_file   = BELINGO_GEO_PLUGIN_DIR . '/vendor/SxGeo/SxGeoCity.dat';
+
+		if ( file_exists( $db_file ) ) {
+			require_once BELINGO_GEO_PLUGIN_DIR . '/vendor/SxGeo/SxGeo.php';
+
+			// 2) Синглтон в рамках запроса + 3) без SXGEO_MEMORY
+			static $SxGeo = null;
+			if ( null === $SxGeo ) {
+				$SxGeo = new SxGeo( $db_file, SXGEO_BATCH );
 			}
+
+			$sg = $SxGeo->getCity( $ip );
+			if ( ! empty( $sg['city']['name_ru'] ) ) {
+				$city_name = $sg['city']['name_ru'];
+			}
+		}
+
+		set_transient( $cache_key, $city_name, DAY_IN_SECONDS );
+	}
+
+	$city = false;
+
+	if ( ! empty( $city_name ) ) {
+		$city = belingogeo_get_city_by( 'title', $city_name );
+
+		if ( ! $city && get_option( 'belingo_geo_basic_finding_nonecity' ) ) {
+			$city = new BelingoGeo_City();
+			$city->set_name( $city_name );
+			$city->set_slug( strtolower( sanitize_title( $city_name ) ) );
 		}
 	}
 
-	if(!isset($city) || !$city) {
+	if ( ! $city ) {
 		$city = belingogeo_get_default_city();
-		if(!$city) {
-			if( get_option( 'belingo_geo_basic_show_first_city_when_nonecity' ) ) {
-				$first_city = belingoGeo_get_cities( 
-					[
-						'posts_per_page' => 1
-					]
-				);
-				$city = $first_city[0];
-			}else{
+		if ( ! $city ) {
+			if ( get_option( 'belingo_geo_basic_show_first_city_when_nonecity' ) ) {
+				$first_city = belingoGeo_get_cities( array( 'posts_per_page' => 1 ) );
+				$city = isset( $first_city[0] ) ? $first_city[0] : false;
+			}
+			if ( ! $city ) {
 				$city = new BelingoGeo_City();
-				$city->set_name( __('None city') );
+				$city->set_name( __( 'None city', 'belingogeo' ) );
 				$city->set_slug( '' );
 			}
 		}
 	}
 
 	return $city;
-
 }
 
 function belingoGeo_is_custom_post_type( $post = NULL ) {

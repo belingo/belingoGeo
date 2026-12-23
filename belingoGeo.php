@@ -11,7 +11,7 @@
  */
 
 define("BELINGO_GEO_PLUGIN_DIR", __DIR__);
-define("BELINGO_GEO_PLUGIN_URL", plugins_url() . '/belingogeo');
+define("BELINGO_GEO_PLUGIN_URL", plugins_url('', __FILE__));
 
 $belingogeo_cityObj = '';
 
